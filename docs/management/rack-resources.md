@@ -327,7 +327,7 @@ Any webhook whose name starts with `console-v1-` is treated as Console's and ref
 
 #### Applying Webhook Fixes
 
-`convox rack update` does not update existing webhooks. After a Rack update completes (`convox rack update --wait`), run `convox rack resources update <name>` with no options to apply webhook fixes, such as `http://` delivery, to an existing webhook. When the webhook is already current, the command prints `ERROR: ValidationError: No updates are to be performed.` and nothing changes.
+`convox rack update` does not update existing webhooks. After a Rack update completes (`convox rack update --wait`), run `convox rack resources update <name>` with no options to apply webhook fixes, such as `http://` delivery or a newer Lambda runtime (`nodejs24.x` on rack version 20261222164735 or newer), to an existing webhook. This includes the `console-v1-<id>` webhook that Console creates. When the webhook is already current, the command prints `ERROR: ValidationError: No updates are to be performed.` and nothing changes.
 
 Console's `console-v1-<id>` webhook takes the same update. If it is deleted, Console creates it again within about 15 minutes, and the Rack's events do not reach Console until then.
 

@@ -19,6 +19,10 @@ Click the plus sign in the Runtime section and select **Amazon Web Services**. W
 
 If you are not already logged into your AWS account, you will be prompted to do so. Once you complete this step, it takes approximately 10 minutes for Convox to create the necessary infrastructure in your AWS account.
 
+## Updating the Integration
+
+Click the gear icon next to your AWS account on the integrations screen and select **Update**. Console updates the integration's CloudFormation stack, `convox-<id>`, to the current version.
+
 ## Removing the Integration
 
 You can remove the AWS integration at any time by clicking the gear icon next to your AWS account on the integrations screen and selecting **Remove**. Delete any Racks you have created before removing the integration.

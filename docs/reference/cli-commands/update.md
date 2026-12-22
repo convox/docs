@@ -5,7 +5,9 @@ description: "Update the Convox CLI to the latest or a specific version."
 
 # update
 
-Update the Convox CLI to the latest available version. If a specific version is provided, the CLI is updated to that version instead.
+Update the Convox CLI to the latest available version. If a specific version is provided, the CLI is updated to that version instead. Use `sudo` when the CLI is in a directory your user cannot write to, such as `/usr/local/bin`.
+
+`convox update` always downloads the x86_64 / amd64 CLI, which does not run on arm64 Linux. On arm64, use the arm64 commands in [CLI Installation](/introduction/installation) to update.
 
 ## Syntax
 
@@ -22,8 +24,8 @@ $ convox update [version]
 ## Example Usage
 
 ```bash
-$ convox update
-Updating to 3.18.5... OK
+$ sudo convox update
+Updating to 20261222164735... OK
 ```
 
 ## See Also

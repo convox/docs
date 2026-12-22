@@ -1,11 +1,11 @@
 ---
 title: "PlaceLambdaInVpc"
-description: "Place Convox-managed Lambda functions inside the Rack VPC for private network access."
+description: "Place Convox-managed Lambda functions inside the VPC of a Private Rack."
 ---
 
 # PlaceLambdaInVpc
 
-VPC placement for Convox-related Lambda functions. This is useful when the Rack is configured as [Private](/reference/rack-parameters/Private) and the Lambda functions need access to resources within the VPC.
+VPC placement for the Lambda functions that Convox runs for the Rack and its Apps. It takes effect only when the Rack's [Private](/reference/rack-parameters/Private) parameter is `Yes`.
 
 | Setting | Value |
 |:--|:--|
@@ -14,13 +14,21 @@ VPC placement for Convox-related Lambda functions. This is useful when the Rack 
 
 ## Use Cases
 
-- Enabling VPC placement for Lambdas when the Rack is private and Lambdas need to communicate with VPC resources
-- Meeting security requirements that mandate all compute resources run within the VPC
-- Allowing Lambda functions to access private RDS instances, ElastiCache clusters, or other VPC-only resources used by the Rack
+- Meeting security requirements that mandate Lambda functions run within the VPC
+- Sending the functions' outbound traffic through the Rack's NAT gateways
 
 ## Additional Information
 
-When set to `Yes`, Convox-managed Lambda functions are deployed into the Rack's VPC subnets and associated with the Rack's security groups. This allows the Lambdas to access resources within the VPC but also means they are subject to VPC networking rules.
+When set to `Yes` on a Private Rack, these functions run in the Rack's private subnets with the instances security group:
+
+| Function | Used for |
+|:--|:--|
+| `CustomTopic` | Rack updates and App scaling |
+| `InstancesLifecycleHandler` | Draining an instance before it is terminated |
+| `InstancesAutoscaler` | [Autoscale](/reference/rack-parameters/Autoscale) |
+| `TimerLauncher`, in each App that runs timers on Fargate | [Timers on Fargate](/reference/app-parameters/FargateTimers), from the App's next deploy or promote. See the App parameter [PlaceLambdaInVpc](/reference/app-parameters/PlaceLambdaInVpc) |
+
+The parameter does not change the functions of [Rack Resources](/management/rack-resources) or of Apps that use `docker-compose.yml`. A `webhook` always sends from outside the VPC. A `syslog` forwarder runs in the Rack's private subnets whenever [Private](/reference/rack-parameters/Private) or [PrivateBuild](/reference/rack-parameters/PrivateBuild) is `Yes`.
 
 Lambda functions placed in a VPC do not have internet access by default unless the VPC has a NAT Gateway configured. If your Rack is private, this is typically already the case.
 

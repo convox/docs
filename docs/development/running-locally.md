@@ -65,8 +65,7 @@ Use `convox start` to run applications against your local Rack.
 
 You can use `convox switch local` to point your CLI at the local Rack and use all `convox` commands normally.
 
-
-> **Warning:** If your local Kubernetes setup does not point to a valid cluster, that can slow down your Convox CLI operations as it tries to interrogate the invalid endpoint. In this case, you can set a local env var `export CONVOX_LOCAL=disable` to stop the CLI from doing this and speed up your commands.
+> **Note:** To find local Racks, the CLI queries the cluster of your current `kubectl` context. If that cluster does not answer within 5 seconds, commands such as `convox racks` and `convox switch` continue without local Racks. CLI versions older than 20261222164735 wait until `kubectl` gives up. If you do not use a local Rack, run `export CONVOX_LOCAL=disable` to skip the lookup.
 
 ## See Also
 

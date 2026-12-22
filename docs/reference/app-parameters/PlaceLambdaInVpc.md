@@ -22,7 +22,7 @@ VPC placement control for the App's timer launcher Lambda function. When set to 
 
 This parameter only takes effect when the App's [Private](/reference/app-parameters/Private) parameter is `Yes`.
 
-The only Lambda function in an App's stack is the timer launcher. It exists only when the App has timers and [FargateTimers](/reference/app-parameters/FargateTimers) is `Yes` or `Spot`, so this parameter has no effect on an App whose timers run on EC2.
+The only Lambda function in a Generation 2 App's stack is the timer launcher. It exists only when the App has timers and [FargateTimers](/reference/app-parameters/FargateTimers) is `Yes` or `Spot`, so this parameter has no effect on an App whose timers run on EC2.
 
 When enabled, the timer launcher is configured with VPC networking, placing it in the Rack's private subnets with the instances security group. This allows it to access resources within the VPC but requires a NAT gateway or VPC endpoints for any external internet access.
 

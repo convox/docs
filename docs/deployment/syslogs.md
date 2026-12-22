@@ -18,14 +18,14 @@ Using the resource Syslog, it will create a Lambda function that will gather log
 You can create a syslog forwarder with the following command:
 
 ```bash
-$ convox rack resources create syslog [destination]
+$ convox rack resources create syslog Url=<destination>
 ```
 
 For example:
 
 ```bash
 $ convox rack resources create syslog Url=tcp+tls://logs1.papertrailapp.com:12345
-Creating syslog-3785 (syslog)... CREATING
+Creating resource... OK, syslog-3785
 ```
 
 Additionally, you can pass a `Format` parameter to amend the default logging format to match the requirements of your receiving service.
@@ -55,6 +55,13 @@ In order to start sending logs from an App to the forwarder you need to link it 
 ```bash
 $ convox rack resources link syslog-3785 --app example
 Linked syslog-3785 to example
+```
+
+`convox rack update` does not update existing forwarders. After a Rack update completes, move a forwarder to the Rack's version with:
+
+```bash
+$ convox rack resources update syslog-3785 --wait
+Updating resource... OK
 ```
 
 Some common 3rd party logging services include:
