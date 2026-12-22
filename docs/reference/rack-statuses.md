@@ -1,6 +1,6 @@
 ---
 title: "Rack Statuses"
-description: "Reference for Convox Rack lifecycle statuses including installing, running, converging, updating, and rollback."
+description: "Reference for Convox Rack lifecycle statuses including installing, running, converging, updating, rollback, and failed."
 ---
 
 # Rack Statuses
@@ -13,13 +13,23 @@ Your Rack is running, but it is rearranging itself. For example, you might see t
 
 ## deleting
 
-When you uninstall a Rack, you'll see the _deleting_ status as the script deletes all of the underlying AWS resources.
+The Rack's CloudFormation stack is being deleted. For an uninstall started from Console, Console shows [_uninstalling_](#uninstalling) instead.
 
 This can correspond to `DELETE_IN_PROGRESS` in the AWS CloudFormation console.
 
+## failed
+
+An update failed and CloudFormation could not roll it back, or an uninstall started from Console ended with an error. To complete the uninstall, see [Finishing an Uninstall That Stopped](/reference/cli-commands/rack-uninstall#finishing-an-uninstall-that-stopped).
+
+For an update, this can correspond to `UPDATE_ROLLBACK_FAILED` in the AWS CloudFormation console.
+
+## incomplete
+
+An install started from Console failed. See [Troubleshooting](/help/troubleshooting#i-got-an-error-while-installing-convox).
+
 ## installing
 
-After installing a Rack from the Console web interface or the CLI via `convox rack install`, the Rack will remain in the _installing_ status while resources are created and configured in your AWS account.
+After you install a Rack from Console, it remains in the _installing_ status while resources are created and configured in your AWS account. A Rack installed with `convox rack install` appears in `convox racks` once the install completes.
 
 ## rollback
 
@@ -31,11 +41,15 @@ This can correspond to `UPDATE_ROLLBACK_IN_PROGRESS`, `UPDATE_ROLLBACK_COMPLETE_
 
 Most of the time, your Rack should display the _running_ status and be fully operational.
 
-This can correspond to `CREATE_COMPLETE`, `DELETE_FAILED`, `UPDATE_COMPLETE` or `UPDATE_ROLLBACK_COMPLETE` in the AWS CloudFormation console.
+This can correspond to `CREATE_COMPLETE`, `UPDATE_COMPLETE` or `UPDATE_ROLLBACK_COMPLETE` in the AWS CloudFormation console.
 
-## unreachable
+## uninstalling
 
-When Console or your CLI are unable to communicate with a Rack, that Rack will have a status of _unreachable_.
+Console is uninstalling the Rack and deleting its AWS resources.
+
+## unknown
+
+When Console or your CLI are unable to communicate with a Rack, that Rack will have a status of _unknown_. This includes a Rack that is being removed with `convox rack uninstall`, once its instances are deleted.
 
 ## updating
 

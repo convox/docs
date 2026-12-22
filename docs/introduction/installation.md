@@ -73,12 +73,14 @@ Authenticating with console.convox.com... OK
 
 ## Updating the CLI
 
-To update the CLI you can run `convox update`:
+On x86_64 / amd64, run `convox update`. It needs `sudo` when the CLI is in `/usr/local/bin`:
 
 ```bash
-$ convox update
-Updating to 20261005214736... OK
+$ sudo convox update
+Updating to 20261222164735... OK
 ```
+
+On arm64, run the arm64 install commands above again instead. `convox update` always downloads the x86_64 / amd64 CLI, which does not run on arm64 Linux.
 
 ## See Also
 

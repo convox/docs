@@ -23,8 +23,8 @@ $ convox version
 
 ```bash
 $ convox version
-client: 3.18.5
-server: 3.18.4 (myorg/production)
+client: 20261222164735
+server: 20261222164735 (console.convox.com)
 ```
 
 ## See Also

@@ -7,9 +7,15 @@ description: "Common issues and solutions when deploying and running application
 
 ## I got an error while installing Convox
 
-Look at the AWS [Cloudformation Management Console](https://console.aws.amazon.com/cloudformation/home?region=us-east-1) and look for CREATE_FAILED errors on the "Events" tab.
+`convox rack install` prints the resources that failed and the reason for each. See [When an Install Fails](/reference/cli-commands/rack-install#when-an-install-fails).
 
-Post in the new [Community Forum](https://community.convox.com/) with any errors you see in these events.
+For an install from Console, open the [AWS CloudFormation console](https://console.aws.amazon.com/cloudformation/home) in the Rack's region, select the stack with the Rack's name, and look for `CREATE_FAILED` on the **Events** tab. After you fix the cause, remove the failed stack with [convox rack uninstall](/reference/cli-commands/rack-uninstall#finishing-an-uninstall-that-stopped) before you install again.
+
+If the reason does not tell you what to fix, post it in the [Community Forum](https://community.convox.com/).
+
+## My Rack uninstall failed or stopped partway
+
+Run `convox rack uninstall aws <name>` on your machine, with credentials for the Rack's AWS account and the Rack's region set. It deletes the stacks that are left, whether the uninstall was started from the CLI or from Console. It requires CLI version 20261222164735 or newer. See [Finishing an Uninstall That Stopped](/reference/cli-commands/rack-uninstall#finishing-an-uninstall-that-stopped).
 
 ## I get an error when I deploy my App to Convox
 
@@ -163,7 +169,39 @@ ACM stops renewing email-validated certificates on 2027-09-30. Run `convox certs
 
 ## My CLI commands take a long time to return
 
-If your local Kubernetes setup does not point to a valid cluster, that can slow down your Convox CLI operations as it tries to interrogate the invalid endpoint. In this case, you can set a local env var `$ export CONVOX_LOCAL=disable` to stop the CLI from doing this and speed up your commands.
+`convox racks`, `convox switch` and `convox start` look for [local Racks](/development/running-locally) in the cluster of your current `kubectl` context. When that cluster does not answer, they wait 5 seconds and then go on as if there were no local Racks. On CLI versions older than 20261222164735 the wait can take a minute or longer, so [update the CLI](/introduction/installation#updating-the-cli).
+
+If you do not use a local Rack, turn the lookup off:
+
+```bash
+$ export CONVOX_LOCAL=disable
+```
+
+## AWS says a Lambda function uses a deprecated runtime
+
+AWS sends a notice when a Lambda function in your account uses a runtime that is close to the end of its support ([Lambda runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html)). From rack version 20261222164735, the Node.js functions that Convox creates use `nodejs24.x`. Each one keeps its old runtime until you run the step that moves it. The part of the name before the function can be cut off when the Rack, App or webhook name is long:
+
+| Function name | Used for | Moves with |
+|:------|:------|:------|
+| `<rack>-CustomTopic-...` | Rack updates and App scaling | `convox rack update` |
+| `<rack>-<app>-TimerLauncher-...` | [Timers on Fargate](/reference/app-parameters/FargateTimers) | The App's next deploy, or promoting its current Release |
+| `<rack>-<webhook>-Forwarder-...` | [Webhooks](/management/rack-resources#webhook), including the `console-v1-<id>` webhook that Console creates | `convox rack resources update <webhook>` |
+| `<rack>-<app>-CustomTopic-...`, `<rack>-<app>-CronFunction-...` | Apps that use `docker-compose.yml` | The App's next deploy, or a rollback to its current Release |
+| `convox-<id>-NotifierHandler-...` | Console's [AWS integration](/console/aws-integration) | [Updating the integration](/console/aws-integration#updating-the-integration) in Console. No Rack update is needed |
+
+Update the Rack to version 20261222164735 or newer first, and wait for it to finish. `convox rack` shows the version. If it is older, the update stopped at a [required version](/management/rack-updates#required-updates), so run it again. Then update the functions that the notice names, for example:
+
+```bash
+$ convox rack update --wait
+$ convox releases promote RABCDEFGHIJ -a myapp --wait
+$ convox rack resources update console-v1-1a2b3c4d5e6f --wait
+```
+
+`convox apps info -a myapp` shows the App's current Release. For an App that uses `docker-compose.yml`, run `convox releases rollback` with that Release instead, since promoting it again does not change its functions.
+
+If the notice names the `TimerLauncher` of an App whose timers run on EC2, the function is left over from an older rack version and the timers do not use it. The App's next deploy or promote removes it.
+
+Do not change the runtime of these functions in AWS or delete them there. CloudFormation manages them together with their code, and Rack and App updates can fail without them.
 
 ## Migrating to Convox v3
 
